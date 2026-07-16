@@ -1,544 +1,521 @@
-<!DOCTYPE html >
-< html  lang =" es " >
-<cabeza>​​
-  < meta  charset =" UTF-8 " >
-  < meta  name =" viewport " content =" width=device-width, initial-scale=1.0 " >
-  <title> Reproductor Termonuclear </title>​​​
-  <style>​​
-    : raíz {
-      --color de acento :  # ff4757 ;
-      --accent-glow :  # ffd32a ;
-      --bg-main :  # 0d0d12 ;
-      --bg-card :  # 16161e ;
-      --bg-lyrics :  # 09090d ;
-      --border-color :  # 232330 ;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reproductor con Calibrador</title>
+  <style>
+    :root {
+      --accent-color: #ff4757;
+      --accent-glow: #ffd32a;
+      --bg-main: #0d0d12;
+      --bg-card: #16161e;
+      --bg-lyrics: #09090d;
+      --border-color: #232330;
     }
 
-    cuerpo {
-      color de fondo :  var ( --bg-main );
-      color :  # ffffff ;
-      familia de fuentes :  'Segoe UI' , Tahoma , Geneva , Verdana , sans-serif;
-      pantalla : flex;
-      justificar-contenido : centro;
-      alinear-elementos : centro;
-      altura mínima :  100 vh ;
-      margen :  0 ;
-      transición : background-color 0.5 s ease;
+    body {
+      background-color: var(--bg-main);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      transition: background-color 0.5s ease;
     }
 
-.contenedor -jugador {
-      fondo :  var ( -bg-card );
-      relleno :  30 px ;
-      radio de borde :  24 px ;
-      ancho :  420 px ;
-      alineación de texto : centro;
-      box-shadow :  0  20 px  40 px  rgba ( 0 , 0 , 0 , 0.6 );
-      borde :  1 px sólido var ( --border-color );
-      transición : todos 0,5 s de facilidad;
+.player-container {
+      background: var(--bg-card);
+      padding: 30px;
+      border-radius: 24px;
+      width: 450px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      border: 1px solid var(--border-color);
+      transition: all 0.5s ease;
     }
 
-    h1 { color :  var ( --accent-color ); margin :  0  0  5 px  0 ; font-size :  22 px ; transition : color 0.5 s ease; }
-    h2 { color :  # 6f7c8d ; margin :  0  0  15 px  0 ; font-size :  13 px ; font-weight : normal; }
+    h1 { color: var(--accent-color); margin: 0 0 5px 0; font-size: 22px; transition: color 0.5s ease; }
+    h2 { color: #6f7c8d; margin: 0 0 15px 0; font-size: 13px; font-weight: normal; }
 
-    /* Selector de canciones */
-.selector -de-canciones {
-      pantalla : flex;
-      espacio :  8 px ;
-      margen inferior :  15 px ;
-      justificar-contenido : centro;
+.song-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      justify-content: center;
     }
-.botón -canción {
-      fondo :  var ( --bg-lyrics );
-      borde :  1 px sólido var ( --border-color );
-      color :  # 6f7c8d ;
-      relleno :  8 px  12 px ;
-      radio de borde :  10 px ;
-      tamaño de fuente :  12 px ;
-      cursor : puntero;
-      transición : todos 0,2 s ;
-      flex :  1 ;
+.song-btn {
+      background: var(--bg-lyrics);
+      border: 1px solid var(--border-color);
+      color: #6f7c8d;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1;
     }
-.song - btn .active {
-      fondo :  var ( --accent-color );
-      color :  # fff ;
-      color del borde :  var ( --accent-color );
-      grosor de fuente : negrita;
-    }
-
-    /* Ventana contenedora de las letras */
-. ventana-de-letras {
-      fondo :  var ( --bg-lyrics );
-      relleno :  15 px ;
-      altura :  180 px ;
-      desbordamiento : oculto;
-      posición : relativa;
-      margen :  15 px  0 ;
-      radio de borde :  14 px ;
-      borde :  1 px sólido # 1c1c27 ;
+.song-btn.active {
+      background: var(--accent-color);
+      color: #fff;
+      border-color: var(--accent-color);
+      font-weight: bold;
     }
 
-    /* El riel que se desliza verticalmente hacia arriba */
-. letra-pista {
-      posición : relativa;
-      parte superior :  75 px ;
-      transición : transformar 0,3 s  cúbico-bezier ( 0,175 ,  0,885 ,  0,32 ,  1,275 );
+.lyrics-window {
+      background: var(--bg-lyrics);
+      padding: 15px;
+      height: 200px;
+      overflow-y: auto;
+      position: relative;
+      margin: 15px 0;
+      border-radius: 14px;
+      border: 1px solid #1c1c27;
     }
 
-. lírica {
-      altura :  35 px ;
-      altura de línea :  35 px ;
-      color :  # 555c68 ;
-      tamaño de fuente :  15 px ;
-      transición : color 0,3 s de suavidad , transformación 0,3 s de suavidad;
-      espacio en blanco : ahora rap;
-      desbordamiento : oculto;
-      desbordamiento de texto : puntos suspensivos;
+.lyrics-track {
+      position: relative;
     }
 
-    /* Animación del brinquito y resaltado para la línea activa */
-. línea-lírica . activo {
-      color :  var ( --accent-color );
-      grosor de fuente : negrita;
-      tamaño de fuente :  18 px ;
-      animación : rebote 0,4 s de avance gradual;
+.lyric-line {
+      height: 35px;
+      line-height: 35px;
+      color: #555c68;
+      font-size: 15px;
+      transition: color 0.3s ease, transform 0.3s ease;
+      cursor: pointer;
+      padding: 0 10px;
+      border-radius: 6px;
     }
 
-    /* Definición del efecto brinco */
-    @keyframes rebote {
-      0 % { transformar :  traducirY ( 0 ) escalar ( 1 ); }
-      40 % { transform :  translateY ( -8 px ) scale ( 1.1 ); color :  var ( --accent-glow ); }
-      70 % { transform :  translateY ( 2 px ) scale ( 1.05 ); }
-      100 % { transformar :  traducirY ( 0 ) escalar ( 1.05 ); }
+.lyric-line:hover {
+      background: rgba(255,255,255,0.05);
+      color: #888;
     }
 
-    /* Controles */
-. controles {
-      pantalla : flex;
-      justificar-contenido : centro;
-      alinear-elementos : centro;
-      espacio :  8 px ;
-      margen :  15 px  0 ;
-      flex-wrap : envoltura;
-    }
-. btn {
-      fondo :  # 232330 ;
-      borde :  1 px sólido # 2d2d3a ;
-      color :  var ( --accent-color );
-      ancho :  45 px ;
-      altura :  45 px ;
-      radio de borde :  50 % ;
-      tamaño de fuente :  18 px ;
-      cursor : puntero;
-      transición : todos 0,2 s ;
-      pantalla : flex;
-      alinear-elementos : centro;
-      justificar-contenido : centro;
-    }
-. btn : hover {
-      fondo :  var ( --accent-color );
-      color :  # fff ;
-      transformar :  escala ( 1.1 );
-    }
-. btn-play {
-      ancho :  55 px ;
-      altura :  55 px ;
-      tamaño de fuente :  22 px ;
-      fondo :  var ( --accent-color );
-      color :  # fff ;
+.lyric-line.active {
+      color: var(--accent-color);
+      font-weight: bold;
+      font-size: 18px;
+      animation: bounce 0.4s ease-out forwards;
     }
 
-    /* Botones de idioma */
-. controles-de-idioma {
-      pantalla : flex;
-      justificar-contenido : centro;
-      espacio :  8 px ;
-      margen inferior :  10 px ;
+    @keyframes bounce {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-8px) scale(1.1); color: var(--accent-glow); }
+      70% { transform: translateY(2px) scale(1.05); }
+      100% { transform: translateY(0) scale(1.05); }
     }
-. btn-lang {
-      fondo :  var ( --bg-lyrics );
-      borde :  1 px sólido var ( --border-color );
-      color :  # 6f7c8d ;
-      relleno :  6 px  14 px ;
-      radio de borde :  20 px ;
-      tamaño de fuente :  12 px ;
-      grosor de fuente : negrita;
-      cursor : puntero;
-      transición : todos 0,2 s ;
+
+   .time-display {
+      color: #6f7c8d;
+      font-size: 11px;
+      margin-left: 8px;
     }
-. btn-lang . activo {
-      fondo :  var ( --accent-color );
-      color :  # fff ;
-      color del borde :  var ( --accent-color );
+
+.controles {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+.btn {
+      background: #232330;
+      border: 1px solid #2d2d3a;
+      color: var(--accent-color);
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+.btn:hover {
+      background: var(--accent-color);
+      color: #fff;
+      transform: scale(1.1);
+    }
+.btn-play {
+      width: 55px;
+      height: 55px;
+      font-size: 22px;
+      background: var(--accent-color);
+      color: #fff;
+    }
+
+.lang-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+.btn-lang {
+      background: var(--bg-lyrics);
+      border: 1px solid var(--border-color);
+      color: #6f7c8d;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+.btn-lang.active {
+      background: var(--accent-color);
+      color: #fff;
+      border-color: var(--accent-color);
+    }
+
+   .calibrate-info {
+      background: #1a1a2e;
+      border: 1px solid #ff4757;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #ffd32a;
     }
 
     audio {
-      ancho :  100 % ;
-      margen superior :  10 px ;
-      altura :  35 px ;
+      width: 100%;
+      margin-top: 10px;
+      height: 35px;
     }
-  </style>​​
-</head>​​
-< cuerpo >
+  </style>
+</head>
+<body>
 
-  < div  class =" player-container " >
-    < h1  id =" titulo " > Termonuclear </ h1 >
-    < h2  id =" artista " > Perfecto Miserable </ h2 >
+  <div class="player-container">
+    <h1 id="titulo">Termonuclear</h1>
+    <h2 id="artista">Perfecto Miserable</h2>
 
-    < div  class =" selector-de-canciones " >
-      < button  class =" song - btn active " data-index =" 0 " > Termonuclear </button>
-      < button  class =" song -btn " data-index =" 1 " > Lo siento, mamá </button>
-    </div>​​
+    <div class="song-selector">
+      <button class="song-btn active" data-index="0">Termonuclear</button>
+      <button class="song-btn" data-index="1">I'm Sorry Mom</button>
+    </div>
 
-    < div  class =" lyrics-window " >
-      < div  class =" lyrics-track " id =" lyrics-track " > </ div >
-    </div>​​
+    <div class="calibrate-info">
+      📍 MODO CALIBRACIÓN: Pausa la canción y haz clic en cada línea para marcar el tiempo exacto
+    </div>
 
-    < div  class =" lang-controls " id =" lang-controls " style =" display: none; " >
-      < botón  clase =" btn-lang active " id =" btn-en " > EN </ botón >
-      < button  class =" btn -lang " id =" btn - es " > ES </button>
-    </div>​​
+    <div class="lyrics-window">
+      <div class="lyrics-track" id="lyrics-track"></div>
+    </div>
 
-    < div  class =" controles " >
-      < button  class =" btn " id = " btn - 10s " > ⏪ </button>
-      < button  class =" btn " id = " btn - prev " > ⏮️ </button>
-      < button  class =" btn btn-play " id =" btn-play " > ▶ ️ </button>
-      < button  class =" btn " id = " btn - next " > ⏭️ </button>
-      < button  class =" btn " id =" btn - 10s- f " > ⏩ </button>
-    </div>​​
+    <div class="lang-controls" id="lang-controls" style="display: none;">
+      <button class="btn-lang active" id="btn-en">EN</button>
+      <button class="btn-lang" id="btn-es">ES</button>
+    </div>
 
-    < audio  id =" audio-player " controles >
-      < source  src =" https://files.catbox.moe/0st5s2.mp3 " type =" audio/mpeg " >
-    </audio>​​
-  </div>​​
+    <div class="controles">
+      <button class="btn" id="btn-10s">⏪</button>
+      <button class="btn" id="btn-prev">⏮️</button>
+      <button class="btn btn-play" id="btn-play">▶️</button>
+      <button class="btn" id="btn-next">⏭️</button>
+      <button class="btn" id="btn-10s-f">⏩</button>
+    </div>
 
-  <script>​​
-    // TEMAS DE COLOR POR CANCIÓN
-    const  temas  =  {
-      0 : {  // Termonuclear - Rojo agresivo
-        acento : '#ff4757' ,
-        brillo : '#ffd32a' ,
-        bgMain : '#0d0d12' ,
-        bgCard : '#16161e' ,
-        bgLyrics : '#09090d' ,
-        borde : '#232330'
-      } ,
-      1 : {  // Lo siento mamá - Azul grisáceo apagado/deprimido
-        acento : '#6f7c8d' ,
-        brillo : '#a4b0be' ,
-        bgMain : '#0a0a0f' ,
-        bgCard : '#13131a' ,
-        bgLyrics : '#07070c' ,
-        borde : '#1e1e28'
-      }
-    } ;
+    <audio id="audio-player" controls>
+      <source src="https://files.catbox.moe/0st5s2.mp3" type="audio/mpeg">
+    </audio>
+  </div>
 
-    // LETRAS DE LAS CANCIONES
-    const  letras  =  {
-      0 : {  // Termonuclear
-        es : [
-          {  tiempo : 0 ,  texto : "🎵 (Instrumental) 🎵"  } ,
-          {  tiempo : 4.5 ,  texto : "Mataría a mis amigos"  } ,
-          {  hora : 6.5 ,  texto : "Por una tarde contigo"  } ,
-          {  tiempo : 8.5 ,  texto : "No puedo ser feliz"  } ,
-          {  hora : 13.5 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 15.8 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 18 ,  texto : "¿Qué harías por verme así?"  } ,
-          {  hora : 21.8 ,  texto : "Un ataque termonuclear"  } ,
-          {  hora : 25.8 ,  texto : "Cada vez que intentamos hablar"  } ,
-          {  hora : 30.6 ,  texto : "Un ataque termonuclear"  } ,
-          {  tiempo : 33.5 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  tiempo : 34.6 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  tiempo : 40 ,  texto : "Estaré triste y aburrido"  } ,
-          {  tiempo : 42.5 ,  texto : "Cuando tú ya te hayas ido"  } ,
-          {  tiempo : 44.5 ,  texto : "No puedo ser feliz"  } ,
-          {  tiempo : 49.8 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 51.4 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 53.8 ,  texto : "¿Qué harías por verme así?"  } ,
-          {  tiempo : 58.3 ,  texto : "Una catástrofe mundial"  } ,
-          {  tiempo : 61.8 ,  texto : "Cada vez que intentamos hablar"  } ,
-          {  tiempo : 65.8 ,  texto : "Un ataque termonuclear"  } ,
-          {  tiempo : 68.9 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  tiempo : 71.8 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  tiempo : 93.5 ,  texto : "Y toda la ropa que llevo"  } ,
-          {  tiempo : 102.5 ,  texto : "Y las películas que veo"  } ,
-          {  hora : 111.4 ,  texto : "La música que escucha"  } ,
-          {  tiempo : 114.4 ,  texto : "Es toda la que te gusta a ti"  } ,
-          {  tiempo : 120 ,  texto : "Y todos mis amigos dicen"  } ,
-          {  hora : 123 ,  texto : "Que me olvide de ti"  } ,
-          {  tiempo : 126 ,  texto : "Que no me conviene"  } ,
-          {  tiempo : 129 ,  texto : "Que ya te perdí"  } ,
-          {  hora : 134 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 136 ,  texto : "¿Qué harías por verme?"  } ,
-          {  hora : 140 ,  texto : "¿Qué harías por verme así?"  } ,
-          {  hora : 144 ,  texto : "Un ataque termonuclear"  } ,
-          {  tiempo : 148 ,  texto : "Cada vez que intentamos hablar"  } ,
-          {  hora : 152 ,  texto : "Un ataque termonuclear"  } ,
-          {  tiempo : 155 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  tiempo : 159 ,  texto : "Voy a estallar, voy a estallar"  } ,
-          {  hora : 165 ,  texto : "Quédate aquí"  } ,
-          {  hora : 170 ,  texto : "Quédate aquí..."  } ,
-          {  tiempo : 180 ,  texto : "🎵 (Final Instrumental) 🎵"  } ,
-          {  tiempo : 194 ,  texto : "Fin"  }
+  <script>
+    const temas = {
+      0: { accent: '#ff4757', glow: '#ffd32a', bgMain: '#0d0d12', bgCard: '#16161e', bgLyrics: '#09090d', border: '#232330' },
+      1: { accent: '#6f7c8d', glow: '#a4b0be', bgMain: '#0a0a0f', bgCard: '#13131a', bgLyrics: '#07070c', border: '#1e1e28' }
+    };
+
+    // LETRAS CON TIEMPOS POR DEFECTO - AJÚSTALOS HACIENDO CLIC
+    const letras = {
+      0: { // Termonuclear
+        es: [
+          { time: 0, text: "🎵 (Instrumental) 🎵" },
+          { time: 4.5, text: "Mataría a mis amigos" },
+          { time: 6.5, text: "Por una tarde contigo" },
+          { time: 8.5, text: "No puedo ser feliz" },
+          { time: 13.5, text: "¿Qué harías por verme?" },
+          { time: 15.8, text: "¿Qué harías por verme?" },
+          { time: 18, text: "¿Qué harías por verme así?" },
+          { time: 21.8, text: "Un ataque termonuclear" },
+          { time: 25.8, text: "Cada vez que intentamos hablar" },
+          { time: 30.6, text: "Un ataque termonuclear" },
+          { time: 33.5, text: "Voy a estallar" },
+          { time: 35.0, text: "Voy a estallar" },
+          { time: 36.5, text: "Voy a estallar" },
+          { time: 38.0, text: "Voy a estallar" },
+          { time: 42, text: "Estaré triste y aburrido" },
+          { time: 44.5, text: "Cuando tú ya te hayas ido" },
+          { time: 46.5, text: "No puedo ser feliz" },
+          { time: 51.8, text: "¿Qué harías por verme?" },
+          { time: 53.4, text: "¿Qué harías por verme?" },
+          { time: 55.8, text: "¿Qué harías por verme así?" },
+          { time: 60.3, text: "Una catástrofe mundial" },
+          { time: 63.8, text: "Cada vez que intentamos hablar" },
+          { time: 67.8, text: "Un ataque termonuclear" },
+          { time: 70.9, text: "Voy a estallar" },
+          { time: 72.4, text: "Voy a estallar" },
+          { time: 73.9, text: "Voy a estallar" },
+          { time: 75.4, text: "Voy a estallar" },
+          { time: 82, text: "Y toda la ropa que llevo" },
+          { time: 85.5, text: "Y las películas que veo" },
+          { time: 89, text: "La música que escucho es toda la que te gusta a ti" },
+          { time: 94.5, text: "Y todos mis amigos dicen que me olvide de ti" },
+          { time: 100, text: "Mataría a mis amigos" },
+          { time: 102, text: "Por una tarde contigo" },
+          { time: 104, text: "No puedo ser feliz" },
+          { time: 109, text: "¿Qué harías por verme?" },
+          { time: 111, text: "¿Qué harías por verme?" },
+          { time: 113.5, text: "¿Qué harías por verme así?" },
+          { time: 117.5, text: "Un ataque termonuclear" },
+          { time: 121.5, text: "Cada vez que intentamos hablar" },
+          { time: 125.5, text: "Un ataque termonuclear" },
+          { time: 128.5, text: "Voy a estallar" },
+          { time: 130, text: "Voy a estallar" },
+          { time: 131.5, text: "Voy a estallar" },
+          { time: 133, text: "Voy a estallar" },
+          { time: 138, text: "Quédate aquí" },
+          { time: 142, text: "No quiero volver a casa" },
+          { time: 146, text: "Soy tan feliz" },
+          { time: 150, text: "No quiero volver a casa" },
+          { time: 154, text: "Contigo aquí" },
+          { time: 158, text: "No quiero volver a casa" },
+          { time: 162, text: "No quiero volver a casa" },
+          { time: 166, text: "No quiero volver a casa" },
+          { time: 170, text: "No quiero volver a casa" },
+          { time: 180, text: "Fin" }
         ]
-      } ,
-      1 : {  // Lo siento mamá
-        en : [
-          {  tiempo : 0 ,  texto : "🎵 (Introducción) 🎵"  } ,
-          {  tiempo : 3.2 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 6.1 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 9.8 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 12.7 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 16.5 ,  texto : "Yo estaba en el asiento trasero"  } ,
-          {  tiempo : 19.3 ,  texto : "Con el mejor amigo del novio de mi mejor amiga"  } ,
-          {  tiempo : 23.1 ,  texto : "Ardiendo en un puente que estábamos construyendo"  } ,
-          {  tiempo : 27.2 ,  texto : "Y estábamos sintiendo cosas que no podemos explicar"  } ,
-          {  tiempo : 32.8 ,  texto : "Estábamos en el asiento trasero"  } ,
-          {  tiempo : 35.6 ,  texto : "Del coche de su padre"  } ,
-          {  tiempo : 38.9 ,  texto : "Estábamos hablando del futuro"  } ,
-          {  tiempo : 42.1 ,  texto : "Y cómo no sabemos hasta dónde"  } ,
-          {  tiempo : 45.3 ,  texto : "Lo vamos a lograr"  } ,
-          {  tiempo : 48.2 ,  texto : "Y no sabemos cómo empezar"  } ,
-          {  tiempo : 51.8 ,  texto : "Pero lo siento, mamá"  } ,
-          {  tiempo : 54.7 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 58.4 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 61.3 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 65.1 ,  texto : "Estaba en el baño"  } ,
-          {  tiempo : 67.9 ,  texto : "En el segundo piso"  } ,
-          {  tiempo : 71.2 ,  texto : "Y estaba vomitando"  } ,
-          {  tiempo : 74.0 ,  texto : "Todo lo que comí la noche anterior"  } ,
-          {  tiempo : 77.8 ,  texto : "Y me estaba mirando a mí mismo"  } ,
-          {  tiempo : 81.1 ,  texto : "En el espejo de la puerta"  } ,
-          {  tiempo : 84.4 ,  texto : "Y estaba pensando en el futuro"  } ,
-          {  tiempo : 87.6 ,  texto : "Y cómo no sé hasta dónde"  } ,
-          {  tiempo : 90.8 ,  texto : "Lo voy a lograr"  } ,
-          {  tiempo : 93.7 ,  texto : "Y no sé cómo empezar"  } ,
-          {  tiempo : 97.3 ,  texto : "Pero lo siento, mamá"  } ,
-          {  tiempo : 100.2 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 103.9 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 106.8 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 110.5 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 113.4 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  tiempo : 117.1 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 120.0 ,  texto : "Sé que te he vuelto a decepcionar"  } ,
-          {  hora : 125 ,  texto : "🎵 (Outro) 🎵"  } ,
-          {  tiempo : 140 ,  texto : "Fin"  }
-        ] ,
-        es : [
-          {  tiempo : 0 ,  texto : "🎵 (Introducción) 🎵"  } ,
-          {  tiempo : 3.2 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 6.1 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 9.8 ,  texto : "Lo siento, mamá"  } ,
-          {  hora : 12.7 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  hora : 16.5 ,  texto : "Estaba en el asiento trasero"  } ,
-          {  hora : 19.3 ,  texto : "Con el mejor amigo del novio de mi mejor amiga"  } ,
-          {  hora : 23.1 ,  texto : "Quemando un puente que estábamos construyendo"  } ,
-          {  tiempo : 27.2 ,  texto : "Y estábamos sintiendo sentimientos que no podemos explicar"  } ,
-          {  hora : 32.8 ,  texto : "Estamos en el asiento trasero"  } ,
-          {  tiempo : 35.6 ,  texto : "Del carro de su padre"  } ,
-          {  tiempo : 38.9 ,  texto : "Estamos hablando del futuro"  } ,
-          {  tiempo : 42.1 ,  texto : "Y de cómo no sabemos qué tan lejos"  } ,
-          {  hora : 45.3 ,  texto : "Vamos a llegar"  } ,
-          {  tiempo : 48.2 ,  texto : "Y no sabemos cómo empezar"  } ,
-          {  tiempo : 51.8 ,  texto : "Pero lo siento, mamá"  } ,
-          {  tiempo : 54.7 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 58.4 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 61.3 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 65.1 ,  texto : "Estaba en el baño"  } ,
-          {  tiempo : 67.9 ,  texto : "En el segundo piso"  } ,
-          {  tiempo : 71.2 ,  texto : "Y estaba vomitando"  } ,
-          {  tiempo : 74.0 ,  texto : "Todo lo que comi la noche anterior"  } ,
-          {  tiempo : 77.8 ,  texto : "Y me estaba mirando a mí mismo"  } ,
-          {  tiempo : 81.1 ,  texto : "En el espejo de la puerta"  } ,
-          {  tiempo : 84.4 ,  texto : "Y estaba pensando en el futuro"  } ,
-          {  tiempo : 87.6 ,  texto : "Y en cómo no sé qué tan lejos"  } ,
-          {  hora : 90.8 ,  texto : "Voy a llegar"  } ,
-          {  tiempo : 93.7 ,  texto : "Y no sé cómo empezar"  } ,
-          {  tiempo : 97.3 ,  texto : "Pero lo siento, mamá"  } ,
-          {  tiempo : 100.2 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 103.9 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 106.8 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 110.5 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 113.4 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  tiempo : 117.1 ,  texto : "Lo siento, mamá"  } ,
-          {  tiempo : 120.0 ,  texto : "Sé que te decepcioné otra vez"  } ,
-          {  hora : 125 ,  texto : "🎵 (Outro) 🎵"  } ,
-          {  tiempo : 140 ,  texto : "Fin"  }
+      },
+      1: { // I'm Sorry Mom
+        en: [
+          { time: 0, text: "🎵 (Intro) 🎵" },
+          { time: 2.5, text: "I have no motivation, I don't even wanna try" },
+          { time: 7.2, text: "What's after graduating? Work hard, retire and die" },
+          { time: 11.8, text: "I don't wanna live that life, rather drop out than get by" },
+          { time: 16.5, text: "Working a mediocre, average fucking nine-to-five" },
+          { time: 22.3, text: "And I know it's what my parents want from me, but I don't" },
+          { time: 26.8, text: "So I won't go get that business degree, I'm sorry, mom" },
+          { time: 31.5, text: "That I'm a deadbeat, the failure of the family, but" },
+          { time: 36.1, text: "I didn't ask to be here, so just leave me alone" },
+          { time: 41.2, text: "(I told you not to go out last night)" },
+          { time: 44.8, text: "My apologies that I don't wanna be what you want me to be" },
+          { time: 49.5, text: "I'm sorry" },
+          { time: 51.8, text: "I'm not a prodigy, rarely got good grades, no A's or B's" },
+          { time: 56.3, text: "Yeah, I'm hardly" },
+          { time: 58.6, text: "Getting by on a daily basis, but I got a dream, so I gotta chase it" },
+          { time: 63.2, text: "Never gonna be who they want to see" },
+          { time: 67.8, text: "All my life, I know I'll be saying" },
+          { time: 72.5, text: "That I know exactly what my parents want, but I don't" },
+          { time: 77.1, text: "So I won't go get that business degree, I'm sorry, mom" },
+          { time: 81.8, text: "That I'm a deadbeat, the failure of the family, but" },
+          { time: 86.4, text: "I didn't ask to be here, so just leave me alone" },
+          { time: 91.5, text: "(Now get out of my sight, you little—)" },
+          { time: 95.2, text: "I'm a delusional freak who's chasing made-up dreams" },
+          { time: 99.8, text: "Most people give up at twelve, but now I'm twenty-three" },
+          { time: 104.5, text: "I'm from another planet, they'll never understand it" },
+          { time: 109.1, text: "Everyone's getting degrees while I still have nothing planned out" },
+          { time: 114.8, text: "And I know exactly what my parents want, but I don't" },
+          { time: 119.4, text: "So I won't go get that business degree, I'm sorry, mom" },
+          { time: 124.1, text: "That I'm a deadbeat (I'm sorry, mom), the failure of the family, but (so sorry, mom)" },
+          { time: 128.7, text: "I didn't ask to be here (I'm sorry, mom), so just leave me alone (I'm sorry, mom)" },
+          { time: 135, text: "🎵 (Outro) 🎵" },
+          { time: 150, text: "Fin" }
+        ],
+        es: [
+          { time: 0, text: "🎵 (Intro) 🎵" },
+          { time: 2.5, text: "No tengo motivación, ni siquiera quiero intentar" },
+          { time: 7.2, text: "¿Qué hay después de graduarse? Trabajar duro, jubilarse y morir" },
+          { time: 11.8, text: "No quiero vivir esa vida, prefiero dejar la escuela que conformarme" },
+          { time: 16.5, text: "Trabajando un mediocre, promedio puto nueve a cinco" },
+          { time: 22.3, text: "Y sé que es lo que mis padres quieren de mí, pero yo no" },
+          { time: 26.8, text: "Así que no iré a sacar ese título de negocios, lo siento, mamá" },
+          { time: 31.5, text: "Que soy un vago, el fracaso de la familia, pero" },
+          { time: 36.1, text: "No pedí estar aquí, así que déjame solo" },
+          { time: 41.2, text: "(Te dije que no salieras anoche)" },
+          { time: 44.8, text: "Mis disculpas por no querer ser lo que quieres que sea" },
+          { time: 49.5, text: "Lo siento" },
+          { time: 51.8, text: "No soy un prodigio, rara vez saqué buenas notas, ni A ni B" },
+          { time: 56.3, text: "Sí, apenas" },
+          { time: 58.6, text: "Sobrevivo día a día, pero tengo un sueño, así que tengo que perseguirlo" },
+          { time: 63.2, text: "Nunca voy a ser quien ellos quieren ver" },
+          { time: 67.8, text: "Toda mi vida, sé que estaré diciendo" },
+          { time: 72.5, text: "Que sé exactamente lo que mis padres quieren, pero yo no" },
+          { time: 77.1, text: "Así que no iré a sacar ese título de negocios, lo siento, mamá" },
+          { time: 81.8, text: "Que soy un vago, el fracaso de la familia, pero" },
+          { time: 86.4, text: "No pedí estar aquí, así que déjame solo" },
+          { time: 91.5, text: "(Ahora sal de mi vista, pequeño—)" },
+          { time: 95.2, text: "Soy un maldito delirante persiguiendo sueños inventados" },
+          { time: 99.8, text: "La mayoría se rinde a los doce, pero ahora tengo veintitrés" },
+          { time: 104.5, text: "Soy de otro planeta, nunca lo entenderán" },
+          { time: 109.1, text: "Todos están sacando títulos mientras yo aún no tengo nada planeado" },
+          { time: 114.8, text: "Y sé exactamente lo que mis padres quieren, pero yo no" },
+          { time: 119.4, text: "Así que no iré a sacar ese título de negocios, lo siento, mamá" },
+          { time: 124.1, text: "Que soy un vago (lo siento, mamá), el fracaso de la familia, pero (perdón, mamá)" },
+          { time: 128.7, text: "No pedí estar aquí (lo siento, mamá), así que déjame solo (lo siento, mamá)" },
+          { time: 135, text: "🎵 (Outro) 🎵" },
+          { time: 150, text: "Fin" }
         ]
       }
-    } ;
+    };
 
-    const  canciones  =  [
-      {
-        título : "Termonuclear" ,
-        artista : "Perfecto Miserable" ,
-        URL : " https://files.catbox.moe/0st5s2.mp3 "
-        emoji : "💥"
-      } ,
-      {
-        título : "Lo siento mamá" ,
-        artista : "The Front Bottoms" ,
-        URL : " https://files.catbox.moe/e360nv.mp3 "
-        emoji : "🎸"
-      }
-    ] ;
+    const canciones = [
+      { titulo: "Termonuclear", artista: "Perfecto Miserable", url: "https://files.catbox.moe/0st5s2.mp3", emoji: "💥" },
+      { titulo: "I'm Sorry Mom", artista: "The Front Bottoms", url: "https://files.catbox.moe/e360nv.mp3", emoji: "🎸" }
+    ];
 
-    const  audio  =  document.getElementById ( 'audio- player ' ) ;
-    const  track  =  document.getElementById ( ' lyrics - track' ) ;
-    const  btnPlay  =  document.getElementById ( 'btn- play ' ) ;
-    const  btnPrev  =  document.getElementById ( 'btn- prev ' ) ;
-    const  btnNext  =  document.getElementById ( 'btn- next ' ) ;
-    const  btn10s  =  document.getElementById ( 'btn- 10s ' ) ;
-    const  btn10sF  =  document.getElementById ( 'btn - 10s-f ' ) ;
-    const  título  =  documento . getElementById ( 'título' ) ;
-     artista  constante =  documento . getElementById ( 'artista' ) ;
-    const  songBtns  =  document.querySelectorAll ( ' . song - btn' ) ;
-    const  langControls  =  document.getElementById ( 'lang- controls ' ) ;
-    const  btnEn  =  documento . getElementById ( 'btn-es' ) ;
-    const  btnEs  =  document.getElementById ( ' btn -es ' ) ;
-    const  raíz  =  documento.elementoDocumento ;​​
+    const audio = document.getElementById('audio-player');
+    const track = document.getElementById('lyrics-track');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btn10s = document.getElementById('btn-10s');
+    const btn10sF = document.getElementById('btn-10s-f');
+    const titulo = document.getElementById('titulo');
+    const artista = document.getElementById('artista');
+    const songBtns = document.querySelectorAll('.song-btn');
+    const langControls = document.getElementById('lang-controls');
+    const btnEn = document.getElementById('btn-en');
+    const btnEs = document.getElementById('btn-es');
+    const root = document.documentElement;
 
-    let  cancionActual  =  0 ;
-    let  idiomaActual  =  'es' ;
-    let  líneas  =  [ ] ;
+    let cancionActual = 0;
+    let idiomaActual = 'es';
+    let lines = [];
+    let calibrando = true;
 
-    función  aplicarTema ( índice )  {
-      const  tema  =  temas [ índice ] ;
-      raíz.estilo.establecerPropiedad ( ' -- accent - color ' , tema.accent ) ;​ 
-      raíz.estilo.establecerPropiedad ( ' -- accent - glow ' , tema.glow ) ;​ 
-      raíz . estilo . setProperty ( '--bg- main ' ,  tema.bgMain ) ;
-      raíz . estilo . setProperty ( ' -- bg - card' ,  tema.bgCard ) ;
-      raíz.estilo.establecerPropiedad ( ' -- bg - lyrics ' , tema.bgLyrics ) ;​ 
-      raíz.estilo.establecerPropiedad ( ' -- border - color ' , tema.border ) ;​ 
+    function aplicarTema(index) {
+      const tema = temas[index];
+      root.style.setProperty('--accent-color', tema.accent);
+      root.style.setProperty('--accent-glow', tema.glow);
+      root.style.setProperty('--bg-main', tema.bgMain);
+      root.style.setProperty('--bg-card', tema.bgCard);
+      root.style.setProperty('--bg-lyrics', tema.bgLyrics);
+      root.style.setProperty('--border-color', tema.border);
     }
 
-    función  cargarLetra ( )  {
-      pista . innerHTML  =  '' ;
-      líneas  =  [ ] ;
-
-      const  letraData  =  letras [ cancionActual ] ;
-      si  ( ! letraData )  {
-        pista . InnerHTML  =  '<div class="lyric-line">Sin letra disponible</div>' ;
-        langControls.style.display = ' none ' ;​​  
-        devolver ;
+    function cargarLetra() {
+      track.innerHTML = '';
+      lines = [];
+      const letraData = letras[cancionActual];
+      if (!letraData) {
+        track.innerHTML = '<div class="lyric-line">Sin letra disponible</div>';
+        langControls.style.display = 'none';
+        return;
       }
 
-      const  idioma  =  letraDatos . es ? idiomaActual : 'es' ;
-      const  letraArray  =  letraData [ idioma ]  ||  letraDatos . es ;
+      const idioma = letraData.en? idiomaActual : 'es';
+      const letraArray = letraData[idioma] || letraData.es;
 
-      letraArray . forEach ( l  =>  {
-        const  div  =  document.createElement ( ' div ' ) ;
-        div.className = ' lyric - line' ;  
-        div.setAttribute ( ' data - time ' , l.time ) ; 
-        div . Contenido de texto  =  l . texto ;
-        pista.appendChild ( div ) ;​​
-        líneas . push ( div ) ;
-      } ) ;
+      letraArray.forEach((l, index) => {
+        const div = document.createElement('div');
+        div.className = 'lyric-line';
+        div.setAttribute('data-time', l.time);
+        div.setAttribute('data-index', index);
+        div.innerHTML = `${l.text} <span class="time-display">${l.time.toFixed(1)}s</span>`;
 
-      langControls . style . display  =  letraData . en ? 'flex' : 'none' ;
+        // Modo calibración: click para actualizar tiempo
+        div.addEventListener('click', () => {
+          const nuevoTiempo = audio.currentTime;
+          letras[cancionActual][idioma][index].time = nuevoTiempo;
+          div.querySelector('.time-display').textContent = `${nuevoTiempo.toFixed(1)}s`;
+          console.log(`Tiempo actualizado: ${nuevoTiempo.toFixed(1)}s - "${l.text}"`);
+        });
+
+        track.appendChild(div);
+        lines.push(div);
+      });
+
+      langControls.style.display = letraData.en? 'flex' : 'none';
     }
 
-    function  cargarCancion ( index )  {
-      canciónActual  =  índice ;
-      const  cancion  =  canciones [ indice ] ;
-      audio.src = canción.url ;​​ ​​ 
-      título . contenido de texto  =  cancion . título ;
-      artista . contenido de texto  =  cancion . artista ;
-
-      songBtns.forEach ( ( btn , i ) = > {​   
-        btn . classList . toggle ( 'active' ,  i  ===  index ) ;
-      } ) ;
-
-      aplicarTema ( índice ) ;
-      cargarLetra ( ) ;
-      audio.cargar ( ) ;​​
+    function cargarCancion(index) {
+      cancionActual = index;
+      const cancion = canciones[index];
+      audio.src = cancion.url;
+      titulo.textContent = cancion.titulo;
+      artista.textContent = cancion.artista;
+      songBtns.forEach((btn, i) => btn.classList.toggle('active', i === index));
+      aplicarTema(index);
+      cargarLetra();
+      audio.load();
     }
 
-    btnPlay.addEventListener ( ' click ' , ( ) = > {   
-      si  ( audio . pausado )  {
-        audio.reproducir ( ) ;​​
-        btnPlay . contenido de texto  =  '⏸️' ;
-      }  demás  {
-        audio.pausa ( ) ;​​
-        btnPlay . contenido de texto  =  '▶️' ;
-      }
-    } ) ;
+    btnPlay.addEventListener('click', () => {
+      if (audio.paused) { audio.play(); btnPlay.textContent = '⏸️'; }
+      else { audio.pause(); btnPlay.textContent = '▶️'; }
+    });
 
-    btnPrev . addEventListener ( 'click' ,  ( )  =>  {
-      cancionActual  =  ( cancionActual  -  1  +  canciones . duración )  %  canciones . longitud ;
-      cargarCancion ( cancionActual ) ;
-      audio.reproducir ( ) ;​​
-      btnPlay . contenido de texto  =  '⏸️' ;
-    } ) ;
+    btnPrev.addEventListener('click', () => {
+      cancionActual = (cancionActual - 1 + canciones.length) % canciones.length;
+      cargarCancion(cancionActual);
+      audio.play();
+      btnPlay.textContent = '⏸️';
+    });
 
-    btnNext.addEventListener ( ' click ' , ( ) = > {   
-      cancionActual  =  ( cancionActual  +  1 )  %  canciones . longitud ;
-      cargarCancion ( cancionActual ) ;
-      audio.reproducir ( ) ;​​
-      btnPlay . contenido de texto  =  '⏸️' ;
-    } ) ;
+    btnNext.addEventListener('click', () => {
+      cancionActual = (cancionActual + 1) % canciones.length;
+      cargarCancion(cancionActual);
+      audio.play();
+      btnPlay.textContent = '⏸️';
+    });
 
-    btn10s . addEventListener ( 'click' ,  ( )  =>  {
-      audio.currentTime = Math.max ( 0 , audio.currentTime - 10 ) ;​​​​​​     
-    } ) ;
+    btn10s.addEventListener('click', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+    btn10sF.addEventListener('click', () => { audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
 
-    btn10sF . addEventListener ( 'click' ,  ( )  =>  {
-      audio.currentTime = Math.min ( audio.duration , audio.currentTime + 10 ) ;​​​​​​​​     
-    } ) ;
+    songBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const index = parseInt(btn.getAttribute('data-index'));
+        cargarCancion(index);
+        audio.play();
+        btnPlay.textContent = '⏸️';
+      });
+    });
 
-    songBtns.forEach ( btn = > {​  
-      btn.addEventListener ( ' click ' , ( ) = > {   
-        const  index  =  parseInt ( btn . getAttribute ( 'data-index' ) ) ;
-        cargarCancion ( índice ) ;
-        audio.reproducir ( ) ;​​
-        btnPlay . contenido de texto  =  '⏸️' ;
-      } ) ;
-    } ) ;
+    btnEn.addEventListener('click', () => {
+      idiomaActual = 'en';
+      btnEn.classList.add('active');
+      btnEs.classList.remove('active');
+      cargarLetra();
+    });
 
-    btnEn . addEventListener ( 'hacer clic' ,  ( )  =>  {
-      idiomaActual  =  'en' ;
-      btnEn . classList . add ( 'active' ) ;
-      btnEs . classList . remove ( 'active' ) ;
-      cargarLetra ( ) ;
-    } ) ;
+    btnEs.addEventListener('click', () => {
+      idiomaActual = 'es';
+      btnEs.classList.add('active');
+      btnEn.classList.remove('active');
+      cargarLetra();
+    });
 
-    btnEs . addEventListener ( 'click' ,  ( )  =>  {
-      idiomaActual  =  'es' ;
-      btnEs . classList . add ( 'active' ) ;
-      btnEn . classList . remove ( 'active' ) ;
-      cargarLetra ( ) ;
-    } ) ;
-
-    audio . addEventListener ( 'timeupdate' ,  ( )  =>  {
-      const  currentTime  =  audio.currentTime ;​​
-      sea  ​​activeIndex  =  0 ;
-
-      líneas . paraCada ( ( línea ,  índice )  =>  {
-        if  ( currentTime  >=  parseFloat ( line . getAttribute ( 'data-time' ) ) )  {
-          índiceactivo  =  índice ;
+    audio.addEventListener('timeupdate', () => {
+      const currentTime = audio.currentTime;
+      let activeIndex = 0;
+      lines.forEach((line, index) => {
+        if (currentTime >= parseFloat(line.getAttribute('data-time'))) activeIndex = index;
+      });
+      lines.forEach((line, index) => {
+        if (index === activeIndex) {
+          if (!line.classList.contains('active')) line.classList.add('active');
+        } else {
+          line.classList.remove('active');
         }
-      } ) ;
+      });
+      track.style.transform = `translateY(-${activeIndex * 35}px)`;
+    });
 
-      líneas . paraCada ( ( línea ,  índice )  =>  {
-        si  ( índice  ===  índice activo )  {
-          if  ( ! line . classList . contains ( 'active' ) )  {
-            línea . classList . add ( 'active' ) ;
-          }
-        }  demás  {
-          línea . classList . remove ( 'active' ) ;
-        }
-      } ) ;
+    audio.addEventListener('ended', () => {
+      btnPlay.textContent = '▶️';
+      cancionActual = (cancionActual + 1) % canciones.length;
+      cargarCancion(cancionActual);
+    });
 
-      pista . estilo . transformar  =  `translateY(- ${ activeIndex  *  35 } px)` ;
-    } ) ;
-
-    audio . addEventListener ( 'ended' ,  ( )  =>  {
-      btnPlay . contenido de texto  =  '▶️' ;
-      cancionActual  =  ( cancionActual  +  1 )  %  canciones . longitud ;
-      cargarCancion ( cancionActual ) ;
-    } ) ;
-
-    aplicarTema ( 0 ) ;
-    cargarCancion ( 0 ) ;
-  </script>​​
-</body>​​
+    aplicarTema(0);
+    cargarCancion(0);
+  </script>
+</body>
 </html>
