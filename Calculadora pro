@@ -1,0 +1,132 @@
+import re
+import sympy as sp
+
+class CalculadoraIA:
+    def __init__(self):
+        print("🤖 [IA Calculadora]: Sistema inicializado. ¿En qué matemática puedo ayudarte hoy?")
+        print("---------------------------------------------------------------------------")
+
+    def procesar_enunciado(self, entrada: str):
+        entrada_clean = entrada.lower().strip()
+        
+        # 1. Identificar problemas de álgebra lineal / ecuaciones
+        if "resuelve" in entrada_clean or "ecuacion" in entrada_clean or "=" in entrada_clean:
+            return self._resolver_ecuacion(entrada)
+            
+        # 2. Identificar cálculo (derivadas)
+        elif "deriva" in entrada_clean or "derivada" in entrada_clean:
+            return self._resolver_derivada(entrada)
+            
+        # 3. Identificar cálculo (integrales)
+        elif "integra" in entrada_clean or "integral" in entrada_clean:
+            return self._resolver_integral(entrada)
+            
+        # 4. Operaciones aritméticas estándar
+        else:
+            return self._resolver_aritmetica(entrada)
+
+    def _resolver_aritmetica(self, enunciado: str):
+        # Limpiar el texto para dejar solo la expresión matemática
+        expresion = re.sub(r'[^0-9\+\-\*\/\(\)\.\s]', '', enunciado).strip()
+        if not expresion:
+            return "❌ No logré identificar una operación matemática válida en tu enunciado."
+        
+        try:
+            resultado = eval(expresion)
+            explicacion = (
+                f"🧠 **Análisis de la IA:** Se detectó un enunciado aritmético estándar.\n\n"
+                f"📋 **Paso a paso:**\n"
+                f"1. Identificamos la expresión numérica: `{expresion}`\n"
+                f"2. Aplicamos la jerarquía de operaciones (paréntesis, multiplicación/división, suma/resta).\n\n"
+                f"✅ **Resultado Final:** El valor de la operación es `{resultado}`."
+            )
+            return explicacion
+        except Exception as e:
+            return f"❌ Error al evaluar la aritmética: {str(e)}"
+
+    def _resolver_ecuacion(self, enunciado: str):
+        # Buscar patrones tipo "2x + 5 = 15" o extraer la ecuación
+        match = re.search(r'([0-9xX\+\-\*\/\s\(\)]+=[0-9xX\+\-\*\/\s\(\)]+)', enunciado)
+        if not match:
+            # Intentar buscar si solo pasaron una expresión igualada a cero implícitamente
+            match = re.search(r'([0-9]*\*?[xX][0-9\+\-\*\/\s]*)', enunciado)
+            if not match:
+                return "❌ No detecté una ecuación clara con variables."
+            eq_str = match.group(0) + " = 0"
+        else:
+            eq_str = match.group(1)
+
+        try:
+            x = sp.Symbol('x')
+            lados = eq_str.split('=')
+            izq = sp.sympify(lados[0].replace('x', '*x').replace('**x', '*x').replace(' ', '')) # Arreglo simple de sintaxis
+            der = sp.sympify(lados[1].replace('x', '*x').replace('**x', '*x').replace(' ', '')) if len(lados) > 1 else 0
+            
+            ecuacion = sp.Eq(izq, der)
+            solucion = sp.solve(ecuacion, x)
+            
+            explicacion = (
+                f"🧠 **Análisis de la IA:** He detectado una ecuación algebraica con respecto a la variable 'x'.\n\n"
+                f"📋 **Paso a paso:**\n"
+                f"1. Planteamos la ecuación original: ${sp.latex(izq)} = {sp.latex(der)}$\n"
+                f"2. Agrupamos los términos semejantes y movemos todos los elementos a un lado de la igualdad: ${sp.latex(izq - der)} = 0$\n"
+                f"3. Despejamos la variable 'x' aplicando operaciones inversas.\n\n"
+                f"✅ **Resultado Final:** El conjunto solución es $x = {solucion}$."
+            )
+            return explicacion
+        except Exception as e:
+            return f"❌ Hubo un problema al resolver la ecuación algebraicamente. Asegúrate de usar formato estándar (ej. 2*x + 5 = 15)."
+
+    def _resolver_derivada(self, enunciado: str):
+        # Extraer una función aproximada
+        func_str = enunciado.replace("deriva", "").replace("derivada de", "").strip()
+        try:
+            x = sp.Symbol('x')
+            funcion = sp.sympify(func_str)
+            derivada = sp.diff(funcion, x)
+            
+            explicacion = (
+                f"🧠 **Análisis de la IA:** Solicitaste el cálculo de una derivada (razón de cambio instantánea) respecto a 'x'.\n\n"
+                f"📋 **Paso a paso:**\n"
+                f"1. Definimos la función objetivo: $f(x) = {sp.latex(funcion)}$\n"
+                f"2. Aplicamos las reglas de derivación correspondientes (regla de la potencia, cadena o producto según aplique).\n"
+                f"3. Calculamos la derivada término a término: $\\frac{{d}}{{dx}}[{sp.latex(funcion)}]$\n\n"
+                f"✅ **Resultado Final:** La derivada de la función es: $f'(x) = {sp.latex(derivada)}$."
+            )
+            return explicacion
+        except Exception as e:
+            return "❌ No pude interpretar la función a derivar. Ejemplo válido: 'deriva x**2 + 3*x'"
+
+    def _resolver_integral(self, enunciado: str):
+        func_str = enunciado.replace("integra", "").replace("integral de", "").strip()
+        try:
+            x = sp.Symbol('x')
+            funcion = sp.sympify(func_str)
+            integral = sp.integrate(funcion, x)
+            
+            explicacion = (
+                f"🧠 **Análisis de la IA:** Detecté una petición de integración indefinida (antiderivada) respecto a 'x'.\n\n"
+                f"📋 **Paso a paso:**\n"
+                f"1. Identificamos el integrando: $\\int {sp.latex(funcion)} \\, dx$\n"
+                f"2. Aplicamos los teoremas fundamentales del cálculo integral.\n"
+                f"3. Añadimos la constante de integración estándar ($C$) al tratarse de una integral indefinida.\n\n"
+                f"✅ **Resultado Final:** El resultado es: ${sp.latex(integral)} + C$."
+            )
+            return explicacion
+        except Exception as e:
+            return "❌ No pude interpretar la función a integrar. Ejemplo válido: 'integral de 3*x**2'"
+
+# --- Demostración del algoritmo en ejecución ---
+if __name__ == "__main__":
+    calc = CalculadoraIA()
+    
+    # Ejemplo 1: Enunciado Aritmético
+    print(calc.procesar_enunciado("Cuánto es (12 + 8) * 5 / 2"))
+    print("\n" + "="*50 + "\n")
+    
+    # Ejemplo 2: Enunciado Algebraico
+    print(calc.procesar_enunciado("Resuelve la siguiente ecuación: 2*x + 10 = 20"))
+    print("\n" + "="*50 + "\n")
+    
+    # Ejemplo 3: Cálculo (Derivadas)
+    print(calc.procesar_enunciado("deriva x**3 + 5*x**2 + 2"))
